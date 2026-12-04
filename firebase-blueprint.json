@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "ShopProfile": {
+      "title": "ShopProfile",
+      "description": "Shopkeeper profile and preferences for Munshi ledger.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Shopkeeper display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "shopName": {
+          "type": "string",
+          "description": "Name of the shop.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "ur"],
+          "description": "Preferred UI language."
+        },
+        "overdueDaysThreshold": {
+          "type": "integer",
+          "description": "Number of unpaid days before a customer is marked overdue."
+        },
+        "reminderTone": {
+          "type": "string",
+          "enum": ["gentle", "firm", "polite", "friendly"],
+          "description": "Preferred tone for collection reminders."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "shopName", "language", "overdueDaysThreshold", "reminderTone", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "A shop customer with aliases for fuzzy voice matching.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "urduName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "aliases": {
+          "type": "array",
+          "description": "Up to 10 Roman Urdu / nickname aliases."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "urduName", "phone", "aliases", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable append-only udhaar credit, payment, or reversal entry.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["credit", "payment", "reversal"]
+        },
+        "amountPkr": {
+          "type": "number"
+        },
+        "items": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "transcript": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "source": {
+          "type": "string",
+          "enum": ["quick-parser", "voice", "text", "manual", "demo", "reversal"]
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "reversesEntryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reversesType": {
+          "type": "string",
+          "enum": ["credit", "payment", "none"]
+        },
+        "entryDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "customerId", "customerName", "type", "amountPkr", "items", "transcript", "source", "confidence", "reversesEntryId", "reversesType", "entryDate", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable append-only audit log for every confirmed ledger action.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "enum": ["entry_created", "entry_reversed", "customer_created", "demo_seeded", "reminder_approved", "settings_updated"]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "action", "targetId", "summary", "createdAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Approved collection reminder persisted with status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 25
+        },
+        "amountPkr": {
+          "type": "number"
+        },
+        "daysOverdue": {
+          "type": "integer"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ur", "roman_ur", "en"]
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["gentle", "firm"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["whatsapp", "clipboard"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["approved", "sent"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "customerId", "customerName", "phone", "amountPkr", "daysOverdue", "language", "tone", "message", "deliveryMethod", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/ShopProfile" },
+      "description": "Owner-only shopkeeper profile and settings."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Owner-only customer directory."
+    },
+    "/users/{userId}/entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Append-only ledger entries; updates and deletes are strictly forbidden."
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only audit trail; updates and deletes are strictly forbidden."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "Owner-only approved collection reminders with status."
+    }
+  }
+}

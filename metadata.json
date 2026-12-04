@@ -1,0 +1,6 @@
+{
+  "name": "Munshi — AI Udhaar Ledger",
+  "description": "Voice-first AI credit (udhaar) ledger and collections assistant for small shopkeepers in Pakistan.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

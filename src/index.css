@@ -1,0 +1,365 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", "Noto Sans Arabic", system-ui, sans-serif;
+    --font-body: "DM Sans", "Noto Sans Arabic", system-ui, sans-serif;
+    --font-urdu: "Noto Nastaliq Urdu", "Noto Sans Arabic", serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --awaaz-primary: #0B4A45;
+    --awaaz-mint: #6FD8C0;
+    --awaaz-gold: #F4B73F;
+  }
+
+  html {
+    font-family: var(--font-body);
+    background-color: #FAF8F4;
+    color: #1C1B18;
+  }
+
+  html.dark {
+    background-color: #071514;
+    color: #F7F3E8;
+    color-scheme: dark;
+  }
+
+  [dir="rtl"] body {
+    font-family: "Noto Sans Arabic", "DM Sans", system-ui, sans-serif;
+  }
+}
+
+/* =========================================================================
+   Awaaz Dark Theme Surface & Contrast Overrides
+   ========================================================================= */
+
+html.dark body {
+  background-color: #071514;
+  color: #F7F3E8;
+}
+
+.dark .bg-white {
+  background-color: #0E201E !important;
+}
+
+.dark .bg-\[\#FAF8F4\] {
+  background-color: #071514 !important;
+}
+
+.dark .bg-\[\#F2EFE8\] {
+  background-color: #142927 !important;
+}
+
+.dark .bg-\[\#F0FDFA\] {
+  background-color: rgba(11, 74, 69, 0.35) !important;
+}
+
+.dark .border-\[\#E6E1D6\] {
+  border-color: #1E3835 !important;
+}
+
+.dark .border-\[\#E6E1D6\]\/70 {
+  border-color: rgba(30, 56, 53, 0.7) !important;
+}
+
+.dark .text-\[\#1C1B18\] {
+  color: #F7F3E8 !important;
+}
+
+.dark .text-\[\#44403C\] {
+  color: #D2DCD9 !important;
+}
+
+.dark .text-\[\#57534E\] {
+  color: #9BB3AF !important;
+}
+
+.dark .text-\[\#78716C\] {
+  color: #7D9B96 !important;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select {
+  background-color: #0A1817 !important;
+  color: #F7F3E8 !important;
+  border-color: #1E3835 !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #6D8783 !important;
+}
+
+.dark .shadow-xs,
+.dark .shadow-sm,
+.dark .shadow-md {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-urdu-nastaliq {
+  font-family: var(--font-urdu);
+  line-height: 2.25;
+  padding-block: 0.12em;
+}
+
+.font-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-splash-brand {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* =========================================================================
+   Awaaz SplashIntro Pure-CSS Keyframes (transform & opacity only)
+   ========================================================================= */
+
+@keyframes awaaz-bg-fade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes awaaz-dot-appear {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+@keyframes awaaz-wave-expand {
+  0% {
+    opacity: var(--wave-max-opacity, 0.5);
+    transform: scale(var(--wave-start-scale, 0.12));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(var(--wave-end-scale, 2.35));
+  }
+}
+
+@keyframes awaaz-logo-emerge {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes awaaz-glow-breathe {
+  0%, 100% {
+    opacity: var(--glow-min-opacity, 0.25);
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: var(--glow-max-opacity, 0.45);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes awaaz-light-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-165%) rotate(28deg);
+  }
+  20% {
+    opacity: 0.26;
+  }
+  80% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(185%) rotate(28deg);
+  }
+}
+
+@keyframes awaaz-node-line-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  60% {
+    opacity: 0.7;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0.55;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes awaaz-node-dot-appear {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  65% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+}
+
+@keyframes awaaz-text-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes awaaz-iris-reveal {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes awaaz-reduced-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes awaaz-progress-slide {
+  0% {
+    transform: translateX(-100%) scaleX(0.45);
+  }
+  50% {
+    transform: translateX(40%) scaleX(0.75);
+  }
+  100% {
+    transform: translateX(220%) scaleX(0.45);
+  }
+}
+
+.awaaz-bg-layer {
+  animation: awaaz-bg-fade var(--awaaz-bg-duration, 400ms) ease-out 0ms both;
+}
+
+.awaaz-center-dot {
+  animation: awaaz-dot-appear var(--awaaz-dot-duration, 1850ms) cubic-bezier(0.22, 1, 0.36, 1) var(--awaaz-dot-start, 150ms) both;
+}
+
+.awaaz-wave-ring {
+  animation: awaaz-wave-expand var(--wave-duration, 900ms) cubic-bezier(0.22, 1, 0.36, 1) var(--wave-delay, 400ms) both;
+}
+
+.awaaz-logo-emerge {
+  animation: awaaz-logo-emerge var(--awaaz-logo-duration, 900ms) cubic-bezier(0.22, 1, 0.36, 1) var(--awaaz-logo-start, 1000ms) both;
+}
+
+.awaaz-glow-halo {
+  animation:
+    awaaz-bg-fade var(--awaaz-logo-duration, 900ms) ease-out var(--awaaz-logo-start, 1000ms) both,
+    awaaz-glow-breathe var(--glow-pulse-duration, 2800ms) ease-in-out calc(var(--awaaz-logo-start, 1000ms) + 200ms) infinite;
+}
+
+.awaaz-light-sweep {
+  animation: awaaz-light-sweep var(--awaaz-sweep-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) var(--awaaz-sweep-start, 1700ms) both;
+}
+
+.awaaz-node-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: awaaz-node-line-draw var(--awaaz-nodes-duration, 700ms) cubic-bezier(0.22, 1, 0.36, 1) var(--node-delay, 1900ms) both;
+}
+
+.awaaz-node-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: awaaz-node-dot-appear var(--awaaz-nodes-duration, 700ms) cubic-bezier(0.22, 1, 0.36, 1) var(--node-delay, 1900ms) both;
+}
+
+.awaaz-text-title {
+  animation: awaaz-text-rise var(--awaaz-text-duration, 700ms) cubic-bezier(0.22, 1, 0.36, 1) var(--awaaz-text-start, 2200ms) both;
+}
+
+.awaaz-text-tagline {
+  animation: awaaz-text-rise var(--awaaz-text-duration, 700ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--awaaz-text-start, 2200ms) + 90ms) both;
+}
+
+.awaaz-text-urdu {
+  animation: awaaz-text-rise var(--awaaz-text-duration, 700ms) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--awaaz-text-start, 2200ms) + 170ms) both;
+}
+
+.awaaz-skip-btn {
+  animation: awaaz-bg-fade 280ms ease-out var(--awaaz-skip-delay, 500ms) both;
+}
+
+.awaaz-iris-hole {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: awaaz-iris-reveal var(--awaaz-reveal-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) var(--awaaz-reveal-start, 2900ms) both;
+}
+
+.awaaz-stage-fade-reveal {
+  animation: awaaz-bg-fade 260ms ease-out var(--awaaz-reveal-start, 2900ms) reverse forwards;
+}
+
+.awaaz-progress-bar {
+  animation: awaaz-progress-slide 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .awaaz-wave-ring,
+  .awaaz-nodes-layer,
+  .awaaz-light-sweep,
+  .awaaz-glow-halo,
+  .awaaz-center-dot {
+    display: none !important;
+  }
+
+  .awaaz-reduced-fade {
+    animation: awaaz-reduced-fade-in 800ms ease-out 0ms both !important;
+  }
+}

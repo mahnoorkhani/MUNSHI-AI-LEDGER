@@ -1,0 +1,259 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isDemoId(id) {
+      return id is string && id.matches('^demo_[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function isValidShopProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'shopName', 'language',
+        'overdueDaysThreshold', 'reminderTone', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'displayName', 'shopName', 'language',
+        'overdueDaysThreshold', 'reminderTone', 'createdAt', 'updatedAt'
+      ])
+      && data.uid == userId
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+      && data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 120
+      && data.language in ['en', 'ur']
+      && data.overdueDaysThreshold is int && data.overdueDaysThreshold >= 1 && data.overdueDaysThreshold <= 365
+      && data.reminderTone in ['gentle', 'firm', 'polite', 'friendly']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data, userId, customerId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'urduName', 'phone', 'aliases', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'name', 'urduName', 'phone', 'aliases', 'createdAt', 'updatedAt'
+      ])
+      && data.id == customerId
+      && isValidId(data.id)
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+      && data.urduName is string && data.urduName.size() <= 100
+      && data.phone is string && data.phone.size() <= 25
+      && data.aliases is list && data.aliases.size() <= 10
+      && (data.aliases.size() == 0 || (data.aliases[0] is string && data.aliases[0].size() <= 80))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLedgerEntry(data, userId, entryId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'customerId', 'customerName', 'type', 'amountPkr',
+        'items', 'transcript', 'source', 'confidence', 'reversesEntryId',
+        'reversesType', 'entryDate', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'customerId', 'customerName', 'type', 'amountPkr',
+        'items', 'transcript', 'source', 'confidence', 'reversesEntryId',
+        'reversesType', 'entryDate', 'createdAt'
+      ])
+      && data.id == entryId
+      && isValidId(data.id)
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && isValidId(data.customerId)
+      && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100
+      && data.type in ['credit', 'payment', 'reversal']
+      && data.amountPkr is number && data.amountPkr > 0 && data.amountPkr <= 100000000
+      && data.items is string && data.items.size() <= 300
+      && data.transcript is string && data.transcript.size() <= 500
+      && data.source in ['quick-parser', 'voice', 'text', 'manual', 'demo', 'reversal']
+      && data.confidence is number && data.confidence >= 0 && data.confidence <= 1
+      && data.reversesEntryId is string && data.reversesEntryId.size() <= 128
+      && data.reversesType in ['credit', 'payment', 'none']
+      && (
+        (data.type != 'reversal' && data.reversesEntryId == '' && data.reversesType == 'none')
+        || (data.type == 'reversal' && isValidId(data.reversesEntryId) && data.reversesType in ['credit', 'payment'])
+      )
+      && data.entryDate is timestamp
+      && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data, userId, logId) {
+      return data.keys().hasAll(['id', 'ownerId', 'action', 'targetId', 'summary', 'createdAt'])
+      && data.keys().hasOnly(['id', 'ownerId', 'action', 'targetId', 'summary', 'createdAt'])
+      && data.id == logId
+      && isValidId(data.id)
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.action in [
+        'entry_created', 'entry_reversed', 'customer_created',
+        'demo_seeded', 'reminder_approved', 'settings_updated'
+      ]
+      && isValidId(data.targetId)
+      && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 300
+      && data.createdAt is timestamp;
+    }
+
+    function isValidReminder(data, userId, reminderId) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'customerId', 'customerName', 'phone', 'amountPkr',
+        'daysOverdue', 'language', 'tone', 'message', 'deliveryMethod',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'id', 'ownerId', 'customerId', 'customerName', 'phone', 'amountPkr',
+        'daysOverdue', 'language', 'tone', 'message', 'deliveryMethod',
+        'status', 'createdAt', 'updatedAt'
+      ])
+      && data.id == reminderId
+      && isValidId(data.id)
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && isValidId(data.customerId)
+      && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100
+      && data.phone is string && data.phone.size() <= 25
+      && data.amountPkr is number && data.amountPkr > 0 && data.amountPkr <= 100000000
+      && data.daysOverdue is int && data.daysOverdue >= 0 && data.daysOverdue <= 36500
+      && data.language in ['ur', 'roman_ur', 'en']
+      && data.tone in ['gentle', 'firm']
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 1200
+      && data.deliveryMethod in ['whatsapp', 'clipboard']
+      && data.status in ['approved', 'sent']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidShopProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidShopProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'shopName', 'language', 'overdueDaysThreshold', 'reminderTone', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /customers/{customerId} {
+        allow get: if isValidId(userId) && isValidId(customerId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(customerId)
+          && isVerifiedOwner(userId)
+          && isValidCustomer(incoming(), userId, customerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(customerId)
+          && isVerifiedOwner(userId)
+          && isValidCustomer(incoming(), userId, customerId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'urduName', 'phone', 'aliases', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(customerId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == userId
+          && isDemoId(customerId);
+      }
+
+      match /entries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && isValidLedgerEntry(incoming(), userId, entryId)
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/customers/$(incoming().customerId));
+        allow update: if false;
+        allow delete: if isValidId(userId)
+          && isValidId(entryId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == userId
+          && (existing().source == 'demo' || isDemoId(existing().customerId));
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(logId)
+          && isVerifiedOwner(userId)
+          && isValidAuditLog(incoming(), userId, logId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId)
+          && isValidId(logId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == userId
+          && isDemoId(logId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isValidId(userId) && isValidId(reminderId) && isVerifiedOwner(userId);
+        allow list: if isValidId(userId) && isVerifiedOwner(userId) && existing().ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && isValidReminder(incoming(), userId, reminderId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/customers/$(incoming().customerId));
+        allow update: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && isValidReminder(incoming(), userId, reminderId)
+          && existing().status != 'sent'
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().customerId == existing().customerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if isValidId(userId)
+          && isValidId(reminderId)
+          && isVerifiedOwner(userId)
+          && existing().ownerId == userId
+          && isDemoId(existing().customerId);
+      }
+    }
+  }
+}
